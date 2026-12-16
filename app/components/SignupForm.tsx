@@ -3,22 +3,24 @@
 import { useState } from "react";
 import confetti from "canvas-confetti";
 import {
-  BUILDER_CLASSES, EXPERIENCE, TEAM_STATUS, SKILLS, SHIRT_SIZES, HEARD_FROM, EVENT,
+  EXPERIENCE, TEAM_STATUS, SKILLS, SHIRT_SIZES, HEARD_FROM, EVENT,
 } from "@/lib/event";
 
 type Form = {
   name: string; email: string; org: string;
-  builderClass: string; experience: string; teamStatus: string; teamName: string; skills: string[];
+  experience: string; teamStatus: string; teamName: string; skills: string[];
   shirt: string; dietary: string; idea: string; heardFrom: string; agree: boolean;
   website: string; // honeypot
 };
 
 const EMPTY: Form = {
   name: "", email: "", org: "",
-  builderClass: "", experience: "", teamStatus: "", teamName: "", skills: [],
+  experience: "", teamStatus: "", teamName: "", skills: [],
   shirt: "", dietary: "", idea: "", heardFrom: "", agree: false,
   website: "",
 };
+
+const HAS_TEAM = TEAM_STATUS.find((t) => t.id === "has-team")!.label;
 
 const STEPS = ["Who dis?", "Build style", "Final boss"];
 const LOADING_LINES = ["Compiling vibes…", "Warming up the GPUs…", "Ordering pizza…", "Pushing to prod…"];
@@ -41,7 +43,6 @@ export default function SignupForm() {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return "That email looks a bit sus 🤨";
     }
     if (s === 1) {
-      if (!f.builderClass) return "Pick your builder class — no wrong answers.";
       if (!f.experience) return "How many buildathons have you survived?";
       if (!f.teamStatus) return "Tell us about your team situation.";
     }
@@ -69,7 +70,8 @@ export default function SignupForm() {
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(f),
+        // Team name only applies to people who already have a team
+        body: JSON.stringify({ ...f, teamName: f.teamStatus === HAS_TEAM ? f.teamName : "" }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Something broke. Try again?");
@@ -84,7 +86,6 @@ export default function SignupForm() {
   }
 
   if (done) {
-    const cls = BUILDER_CLASSES.find((c) => c.id === f.builderClass);
     return (
       <div className="card success">
         <p className="success-kicker">YOU&apos;RE IN 🎉</p>
@@ -94,11 +95,11 @@ export default function SignupForm() {
             <span>{EVENT.dateLabel}</span>
           </div>
           <div className="ticket-body">
-            <div className="ticket-emoji">{cls?.emoji}</div>
+            <div className="ticket-emoji">🛠️</div>
             <div>
               <p className="ticket-no">BUILDER #{String(done.builderNo).padStart(3, "0")}</p>
               <p className="ticket-name">{f.name}</p>
-              <p className="ticket-class">{cls?.title}</p>
+              <p className="ticket-class">{f.teamStatus === HAS_TEAM && f.teamName ? `Team ${f.teamName}` : f.teamStatus}</p>
             </div>
           </div>
           <div className="ticket-stub">ADMIT ONE BUILDER · NO REFUNDS ON SLEEP</div>
@@ -151,22 +152,6 @@ export default function SignupForm() {
 
       {step === 1 && (
         <div className="step">
-          <p className="label">Choose your builder class *</p>
-          <div className="classes">
-            {BUILDER_CLASSES.map((c) => (
-              <button
-                type="button" key={c.id}
-                className={`class-card ${f.builderClass === c.id ? "picked" : ""}`}
-                onClick={() => set("builderClass", c.id)}
-                aria-pressed={f.builderClass === c.id}
-              >
-                <span className="class-emoji">{c.emoji}</span>
-                <b>{c.title}</b>
-                <small>{c.blurb}</small>
-              </button>
-            ))}
-          </div>
-
           <p className="label">Buildathon experience *</p>
           <div className="pills">
             {EXPERIENCE.map((x) => (
@@ -179,10 +164,10 @@ export default function SignupForm() {
           <div className="pills">
             {TEAM_STATUS.map((x) => (
               <button type="button" key={x.id} className={`pill ${f.teamStatus === x.label ? "on" : ""}`}
-                onClick={() => set("teamStatus", x.label)}>{x.label}</button>
+                onClick={() => setF((p) => ({ ...p, teamStatus: x.label, teamName: x.label === HAS_TEAM ? p.teamName : "" }))}>{x.label}</button>
             ))}
           </div>
-          {f.teamStatus === "Got a crew" && (
+          {f.teamStatus === HAS_TEAM && (
             <label className="field">
               <span>Team name</span>
               <input value={f.teamName} onChange={(e) => set("teamName", e.target.value)} placeholder="Ctrl+Alt+Elite" />

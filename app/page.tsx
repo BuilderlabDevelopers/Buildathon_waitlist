@@ -1,4 +1,5 @@
 import { EVENT } from "@/lib/event";
+import Backdrop from "./components/Backdrop";
 import Countdown from "./components/Countdown";
 import SignupForm from "./components/SignupForm";
 
@@ -6,6 +7,8 @@ export default function Home() {
   const tape = `${EVENT.name} ✦ HOSTED BY ${EVENT.host.toUpperCase()} ✦ SHIP SOMETHING WEIRD ✦ NO IDEA TOO SILLY ✦ `;
 
   return (
+    <>
+    <Backdrop />
     <main>
       <div className="tape" aria-hidden>
         <div className="tape-track">
@@ -17,7 +20,7 @@ export default function Home() {
       <div className="wrap">
         <section className="hero">
           <p className="kicker">
-            <span className="dot" /> {EVENT.host} presents
+            {EVENT.host} presents
           </p>
 
           <h1 className="title">
@@ -42,7 +45,11 @@ export default function Home() {
             ))}
           </div>
 
-          <Countdown target={EVENT.startsAt} />
+          <Countdown
+            target={EVENT.registrationOpensAt}
+            label="until registration opens"
+            liveText="🟢 REGISTRATION IS OPEN — CLAIM YOUR SPOT"
+          />
         </section>
 
         <section className="form-col">
@@ -54,5 +61,6 @@ export default function Home() {
         Made with too much caffeine by {EVENT.host} · Questions? Slide into our DMs.
       </footer>
     </main>
+    </>
   );
 }

@@ -5,7 +5,7 @@ Next.js (React) app for Vercel. Each sign-up goes to a server route (`/api/regis
 ## What's inside
 
 - `app/page.tsx`: landing page (hazard-tape marquee, hero, stickers, live countdown)
-- `app/components/SignupForm.tsx`: 3-step form, builder-class picker, confetti, "builder pass" ticket
+- `app/components/SignupForm.tsx`: 3-step form, confetti, "builder pass" ticket
 - `app/api/register/route.ts`: validates input, blocks bots (honeypot), calls Apps Script
 - `lib/sheets.ts`: Apps Script client
 - `apps-script/Code.gs`: **paste this into your sheet's Apps Script.** It's your existing script plus a `buildathon` kind. B2C and B2B work exactly as before.

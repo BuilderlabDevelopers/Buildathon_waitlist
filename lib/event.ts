@@ -3,23 +3,17 @@ export const EVENT = {
   name: "BUILDATHON",
   host: "BuilderLab",
   tagline: "48 hours. One wild idea. Ship it or it didn't happen.",
-  // ISO date with timezone — powers the countdown
+  // ISO date with timezone — powers the countdown (midnight 1 Jan, Singapore time)
+  registrationOpensAt: "2027-01-01T00:00:00+08:00",
   startsAt: "2027-02-20T09:00:00+08:00",
   dateLabel: "20–22 Feb 2027",
   location: "Singapore · Venue TBA",
   stats: [
-    { big: "48", small: "hours" },
+    { big: "??", small: "hours" },
     { big: "∞", small: "coffee" },
     { big: "1", small: "demo day" },
   ],
 };
-
-export const BUILDER_CLASSES = [
-  { id: "hacker", emoji: "🛠️", title: "The Hacker", blurb: "Writes code, breaks things, fixes them by 3am." },
-  { id: "designer", emoji: "🎨", title: "The Designer", blurb: "Makes it look like it cost a million bucks." },
-  { id: "hustler", emoji: "🚀", title: "The Hustler", blurb: "Pitches, plans, and talks to real users." },
-  { id: "wildcard", emoji: "🃏", title: "The Wildcard", blurb: "A bit of everything. Chaos, but useful." },
-] as const;
 
 export const EXPERIENCE = [
   { id: "first", label: "First buildathon 🐣" },

@@ -5,7 +5,6 @@ export type Registration = {
   name: string;
   email: string;
   org: string;
-  builderClass: string;
   experience: string;
   teamStatus: string;
   teamName: string;
