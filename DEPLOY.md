@@ -2,25 +2,24 @@
 
 **Status: on hold** until the event date is confirmed. Nothing below has been done yet.
 
-## Hosting
+## Setup
 
-The page has a server route (`/api/register`), so a static Pages build won't work. It runs as one **Cloudflare Worker**, built with the [OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare), with `buildathon.builderlab.app` attached as the Worker's custom domain. Cloudflare creates the DNS record and TLS certificate.
-
-The Worker talks only to the Google Apps Script web app. It uses no other BuilderLab service, storage bucket or tunnel.
+The page already deploys on **Vercel** (project `builder-lab/bl-waitlist`): production from `main`, and a preview for every branch. To go live we only add the custom domain. `builderlab.app` uses Cloudflare for DNS, so the one Cloudflare change is a DNS record. No new hosting, adapters or tokens.
 
 ## Steps
 
-1. **Adapter.** Add `@opennextjs/cloudflare` and `wrangler`. Write `wrangler.jsonc` by hand (`nodejs_compat`, no R2 or image bindings). Don't run `opennextjs-cloudflare migrate`, which creates an R2 bucket this page doesn't need. Land this, plus the agreed hardening changes, as a reviewed PR.
+1. **Hardening first.** Merge the agreed hardening changes into `main` as a reviewed PR, and check them on that PR's Vercel preview.
 2. **Google Apps Script.** Use the sheet and script agreed for the event, with a newly generated secret.
-3. **Cloudflare access.** Deploy with an API token limited to Workers on the BuilderLab account and the `builderlab.app` zone. Never use a global API key or a personal `wrangler login` session.
-4. **Preview.** Deploy to the `workers.dev` URL, pointed at a test sheet. Check the page, a test sign-up, a duplicate sign-up, invalid input and the response headers.
-5. **Secrets.** Load them with `wrangler secret put APPS_SCRIPT_URL` and `wrangler secret put APPS_SCRIPT_SECRET`. Secrets never go in the repo, `.env` files, chat or logs.
-6. **Go live.** Attach the custom domain, then check:
-   - HTTPS works and HTTP redirects to it
+3. **Vercel environment variables.** Set `APPS_SCRIPT_URL` and `APPS_SCRIPT_SECRET` in Project → Settings → Environment Variables. Production must use the real sheet and Preview a test sheet. Secrets never go in the repo, chat or logs.
+4. **Add the domain in Vercel.** In Project → Settings → Domains, add `buildathon.builderlab.app` and copy the CNAME target Vercel shows for this project.
+5. **Add the DNS record in Cloudflare.** On the `builderlab.app` zone, add `CNAME buildathon` → the target from step 4, with the proxy set to **DNS only** (grey cloud). Vercel can't issue the TLS certificate through Cloudflare's proxy. Don't change any other record.
+6. **Verify.** Wait until Vercel shows the domain as Valid, then check:
+   - `https://buildathon.builderlab.app` loads with a valid certificate, and HTTP redirects to HTTPS
    - one real test sign-up reaches the sheet (then remove that row)
    - the response headers are correct
    - `builderlab.app` and other subdomains are unchanged
 
 ## Rollback
 
-`wrangler rollback` returns to the previous version. To take the page offline completely, remove the custom domain from the Worker.
+- **Bad release:** promote the previous production deployment (Vercel → Deployments → Promote, or `vercel rollback`).
+- **Take the page offline:** delete the `buildathon` CNAME in Cloudflare and remove the domain in Vercel.
